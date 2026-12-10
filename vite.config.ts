@@ -171,7 +171,6 @@ function vitePluginPublicPlatformConfig(): Plugin {
 const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
-  base: process.env.GITHUB_PAGES === "true" ? "/khuroo-dental-clinic-website/" : "/",
   plugins,
   resolve: {
     alias: {

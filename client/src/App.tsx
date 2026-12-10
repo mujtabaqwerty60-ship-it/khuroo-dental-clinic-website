@@ -14,9 +14,8 @@ import Home from "./pages/Home";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
-  const base = import.meta.env.BASE_URL === "/" ? undefined : import.meta.env.BASE_URL.replace(/\/$/, "");
   return (
-    <WouterRouter base={base}>
+    <WouterRouter>
       <Switch>
         <Route path={"/"} component={Home} />
         <Route path={"/404"} component={NotFound} />
