@@ -21,6 +21,7 @@ const instagramUrl = "https://www.instagram.com/khurooo_dental_clinic/";
 const address = "Khuroo Dental Clinic, Tehsil Road, Khuroo Building, Tawheed Bagh, opposite HDFC Bank near Water Tanky, Sopore, Baramulla, Jammu and Kashmir 193201";
 const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent("Khuroo Dental Clinic, Tehsil Road, Sopore 193201")}&z=15&output=embed`;
+const staticBase = import.meta.env.BASE_URL;
 const weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const openingHours = [
@@ -36,8 +37,8 @@ const openingHours = [
 const services = [
   { icon: Smile, title: "General dental care", detail: "Check-ups and care for everyday dental concerns.", image: null, alt: "" },
   { icon: Sparkles, title: "Cosmetic dentistry", detail: "Options to improve the appearance of your smile.", image: null, alt: "" },
-  { icon: ShieldCheck, title: "Braces & alignment", detail: "Orthodontic consultations and treatment.", image: "/manus-storage/public/async-images/mti8Z9dCcifsmeS2LGFb2e/image-2.webp", alt: "Illustrative close-up of an orthodontic aligner and teeth model" },
-  { icon: Stethoscope, title: "Dental implants", detail: "Implant care and treatment planning.", image: "/manus-storage/public/async-images/mti8Z9dCcifsmeS2LGFb2e/image-3.webp", alt: "Illustrative dental implant and crown model" },
+  { icon: ShieldCheck, title: "Braces & alignment", detail: "Orthodontic consultations and treatment.", image: `${staticBase}clinic-images/image-2.webp`, alt: "Illustrative close-up of an orthodontic aligner and teeth model" },
+  { icon: Stethoscope, title: "Dental implants", detail: "Implant care and treatment planning.", image: `${staticBase}clinic-images/image-3.webp`, alt: "Illustrative dental implant and crown model" },
   { icon: ArrowRight, title: "Minor oral surgery", detail: "Minor surgical procedures for oral health needs.", image: null, alt: "" },
 ];
 
@@ -199,7 +200,7 @@ export default function Home() {
     <main>
       <div className="topline"><span>KHUROO DENTAL CLINIC</span><span className="topline-center"><span className="open-dot" /> Sopore, Jammu & Kashmir</span><a href={instagramUrl} target="_blank" rel="noreferrer">Follow clinic updates <ArrowUpRight size={13} /></a></div>
       <header className="site-header">
-        <a href="#home" className="brand" aria-label="Khuroo Dental Clinic home" onClick={closeMenu}><img className="brand-logo" src="/khuroo-dental-logo.webp" alt="Khuroo Dental Clinic logo" /><span className="brand-text"><b>Khuroo</b><small>DENTAL CLINIC · SOPORE</small></span></a>
+        <a href="#home" className="brand" aria-label="Khuroo Dental Clinic home" onClick={closeMenu}><img className="brand-logo" src={`${staticBase}khuroo-dental-logo.webp`} alt="Khuroo Dental Clinic logo" /><span className="brand-text"><b>Khuroo</b><small>DENTAL CLINIC · SOPORE</small></span></a>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         <nav id="main-navigation" className={`main-nav ${menuOpen ? "menu-open" : ""}`} aria-label="Main navigation"><a href="#care" onClick={closeMenu}>Dental care</a><a href="#doctor" onClick={closeMenu}>Your dentist</a><a href="#visit" onClick={closeMenu}>Plan your visit</a><a href="#booking" onClick={closeMenu}>Appointment preview</a><a className="mobile-nav-cta" href={instagramUrl} target="_blank" rel="noreferrer" onClick={closeMenu}><Instagram size={14} /> Message the clinic</a></nav>
         <a className="header-button" href="#booking">Try booking preview <ArrowDown size={13} /></a>
@@ -207,7 +208,7 @@ export default function Home() {
 
       <section className="hero" id="home">
         <div className="hero-copy"><div className="location-tag"><MapPin size={13} /> CENTRAL SOPORE · TEHSIL ROAD</div><h1>Care for your<br />smile, <em>close to home.</em></h1><p className="hero-subtitle">Khuroo Dental Clinic provides dental care in the heart of Sopore, led by Dr. Sajid Khuroo.</p><div className="hero-buttons"><a className="primary-button" href="#booking"><CalendarDays size={16} /> Try appointment preview <ArrowDown size={15} /></a><a className="quiet-button" href="#care">Explore dental care <ArrowDown size={14} /></a></div><div className="hero-note"><span className="note-icon"><CalendarDays size={16} /></span><span><b>Planning a visit?</b><small>Appointments are recommended before you come in.</small></span></div></div>
-        <div className="hero-art"><div className="art-wash" /><ToothIllustration /><div className="hero-photo"><img src="/manus-storage/public/async-images/mti8Z9dCcifsmeS2LGFb2e/image-1.webp" alt="Illustrative dental-care still life in the clinic's ivory and gold palette" /><span>Dental care · Khuroo Dental Clinic</span></div><div className="location-card"><span className="mini-pin"><MapPin size={15} /></span><span><b>Tehsil Road, Sopore</b><small>Near Water Tanky · Opp. HDFC Bank</small></span><ArrowUpRight size={15} className="location-arrow" /></div></div>
+        <div className="hero-art"><div className="art-wash" /><ToothIllustration /><div className="hero-photo"><img src={`${staticBase}clinic-images/image-1.webp`} alt="Illustrative dental-care still life in the clinic's ivory and gold palette" /><span>Dental care · Khuroo Dental Clinic</span></div><div className="location-card"><span className="mini-pin"><MapPin size={15} /></span><span><b>Tehsil Road, Sopore</b><small>Near Water Tanky · Opp. HDFC Bank</small></span><ArrowUpRight size={15} className="location-arrow" /></div></div>
       </section>
 
       <section className="trust-strip"><span className="trust-lead">YOUR LOCAL DENTAL CLINIC</span><span className="trust-divider" /><span><MapPin size={17} /> Central Sopore</span><span><Stethoscope size={17} /> Led by Dr. Sajid Khuroo</span><span><CalendarDays size={17} /> Appointments recommended</span></section>
@@ -224,7 +225,7 @@ export default function Home() {
 
       <section className="closing-cta"><div className="closing-decoration decoration-one" /><div className="closing-decoration decoration-two" /><div className="closing-content"><span className="eyebrow eyebrow-light"><i /> KHUROO DENTAL CLINIC</span><h2>Ready to plan<br />your <em>visit?</em></h2><p>Appointments are recommended before visiting. Send the clinic a message on Instagram to ask about availability.</p><a href={instagramUrl} className="closing-button" target="_blank" rel="noreferrer"><Instagram size={17} /> Message @khurooo_dental_clinic <ArrowUpRight size={16} /></a></div><div className="closing-art" aria-hidden="true"><span className="closing-circle circle-one" /><span className="closing-circle circle-two" /><span className="closing-tooth"><Smile size={49} /></span><span className="closing-check"><Check size={17} /></span></div></section>
 
-      <footer className="site-footer"><a href="#home" className="brand footer-brand"><img className="brand-logo" src="/khuroo-dental-logo.webp" alt="" /><span className="brand-text"><b>Khuroo</b><small>DENTAL CLINIC · SOPORE</small></span></a><span className="footer-address"><MapPin size={13} /> Tehsil Road, Sopore · 193201</span><a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={14} /> Instagram <ArrowUpRight size={12} /></a><span className="footer-bottom">Khuroo Dental Clinic · Sopore, Jammu and Kashmir<span><a href={directionsUrl} target="_blank" rel="noreferrer">Directions</a><a href="#visit">Opening hours</a></span></span></footer>
+      <footer className="site-footer"><a href="#home" className="brand footer-brand"><img className="brand-logo" src={`${staticBase}khuroo-dental-logo.webp`} alt="" /><span className="brand-text"><b>Khuroo</b><small>DENTAL CLINIC · SOPORE</small></span></a><span className="footer-address"><MapPin size={13} /> Tehsil Road, Sopore · 193201</span><a className="footer-instagram" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={14} /> Instagram <ArrowUpRight size={12} /></a><span className="footer-bottom">Khuroo Dental Clinic · Sopore, Jammu and Kashmir<span><a href={directionsUrl} target="_blank" rel="noreferrer">Directions</a><a href="#visit">Opening hours</a></span></span></footer>
     </main>
   );
 }
