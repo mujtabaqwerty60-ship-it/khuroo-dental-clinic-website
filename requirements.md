@@ -1,23 +1,29 @@
 # Khuroo Dental Clinic Website Requirements
 
-## Clinic information and contact
+## Clinic information and public site
+- Present Khuroo Dental Clinic in Sopore, its published location, operating hours, and available treatments; do not invent business information or qualifications.
+- Keep the clinic identity, logo, existing visual style, and doctor-free dental imagery.
+- Dr. Sajid Khuroo remains the lead profile. Visiting-doctor examples may remain explicitly labeled as examples/details pending until the clinic confirms their real names and qualifications.
+- Doctor profiles and appointment requests must be manageable through the backend, not only by editing frontend source.
 
-- Present the real Khuroo Dental Clinic in Sopore, its location, operating hours, and available treatments; do not introduce demo or placeholder business content.
-- Direct appointment inquiries to the clinic’s Instagram contact. Do not imply that online booking is operational.
-- Keep the existing clinic identity, logo, and visual style.
+## Appointment requests
+- Collect patient name, phone, optional email, requested date/day/time, requested treatment, doctor preference, and optional note/custom service.
+- Validate requests against published clinic hours and store them as pending requests in a persistent database.
+- Do not treat request receipt as appointment confirmation. Only clinic staff may set a request to confirmed, cancelled, or completed.
+- Disclose that submissions are stored for clinic follow-up; advise visitors not to include sensitive medical information in free-text notes.
 
-## Treatment imagery
+## Admin and security
+- Provide an authenticated admin area for reviewing/updating request status and editing doctor profiles.
+- Bootstrap the first admin using a one-time deployment secret; store password hashes, never plaintext passwords.
+- Keep credentials and database URLs in Vercel environment configuration, never in Git or frontend bundles.
+- No email/SMS/calendar provider is assumed until configured separately.
 
-- Show illustrative photos on all five treatment cards: general dental care, cosmetic dentistry, braces and alignment, dental implants, and minor oral surgery.
-- Use compact responsive local image assets with useful alt text. Preserve the existing braces and implant photos.
-- Do not use a portrait or identifiable photo of the clinic’s doctor. Record the source and license information for newly added stock imagery.
+## Imagery, motion, and accessibility
+- Keep responsive illustrative photos on all five treatment cards with useful alt text; preserve supplied imagery and avoid doctor portraits.
+- Record source/license information for added stock imagery.
+- Tooth-caption orbit remains gentle and accessible, with a stationary layout under `prefers-reduced-motion: reduce` and decorative SVG hidden from assistive technology.
 
-## Tooth illustration motion and accessibility
-
-- The decorative captions around the tooth illustration orbit continuously at a gentle pace for visitors who have not requested reduced motion.
-- Keep caption text upright and legible; use a stationary layout when `prefers-reduced-motion: reduce` is active.
-- Keep the decorative illustration hidden from assistive technology.
-
-## Production delivery
-
-- Preserve the static Vite build configured for Vercel. Validate the production output and ensure every referenced image is present before pushing to the GitHub repository’s `main` branch.
+## Deployment
+- Keep the Vite static frontend on Vercel and add serverless `/api/*` routes for backend operations.
+- Require an operator-supplied MySQL-compatible `DATABASE_URL`, a strong `SESSION_SECRET`, and temporary `ADMIN_BOOTSTRAP_TOKEN` before production API activation.
+- Include additive database migrations and setup instructions. Do not claim production storage/admin is live until the database is configured and migrations are applied.

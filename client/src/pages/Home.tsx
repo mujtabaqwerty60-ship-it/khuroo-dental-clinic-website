@@ -26,7 +26,9 @@ const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeU
 const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent("Khuroo Dental Clinic, Tehsil Road, Sopore 193201")}&z=15&output=embed`;
 const staticBase = "/";
 
-const services = [
+type ServiceCard = { icon: typeof Smile; title: string; detail: string; image?: string; srcSet?: string; alt: string };
+
+const services: ServiceCard[] = [
   { icon: Smile, title: "General dental care", detail: "Check-ups and care for everyday dental concerns.", image: `${staticBase}clinic-images/general-care-320.webp`, srcSet: `${staticBase}clinic-images/general-care-320.webp 320w, ${staticBase}clinic-images/general-care-640.webp 640w`, alt: "Close-up of a dental check-up using a mirror and examination instrument" },
   { icon: Sparkles, title: "Cosmetic dentistry", detail: "Options to improve the appearance of your smile.", image: `${staticBase}clinic-images/cosmetic-dentistry-320.webp`, srcSet: `${staticBase}clinic-images/cosmetic-dentistry-320.webp 320w, ${staticBase}clinic-images/cosmetic-dentistry-640.webp 640w`, alt: "Close-up view of teeth and gums" },
   { icon: ShieldCheck, title: "Braces & alignment", detail: "Orthodontic consultations and treatment.", image: `${staticBase}clinic-images/image-2-320.webp`, srcSet: `${staticBase}clinic-images/image-2-320.webp 320w, ${staticBase}clinic-images/image-2-640.webp 640w`, alt: "Illustrative close-up of an orthodontic aligner and teeth model" },
@@ -34,14 +36,14 @@ const services = [
   { icon: ArrowRight, title: "Minor oral surgery", detail: "Minor surgical procedures for oral health needs.", image: `${staticBase}clinic-images/minor-oral-surgery-320.webp`, srcSet: `${staticBase}clinic-images/minor-oral-surgery-320.webp 320w, ${staticBase}clinic-images/minor-oral-surgery-640.webp 640w`, alt: "Gloved hands demonstrate tooth anatomy with a cross-section model" },
 ];
 
-function getClinicStatus() {
+function getClinicStatus(hours = openingHours) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
   const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "0";
   const day = part("weekday");
   const minutes = Number(part("hour")) * 60 + Number(part("minute"));
-  const schedule = openingHours.find((entry) => entry.day === day);
+  const schedule = hours.find((entry) => entry.day === day);
   const isOpen = Boolean(schedule?.open !== null && schedule?.open !== undefined && schedule.close !== null && minutes >= schedule.open && minutes < schedule.close);
-  const closingLabel = schedule?.close === 1170 ? "7:30 PM" : schedule?.close === 1140 ? "7:00 PM" : schedule?.close === 960 ? "4:00 PM" : "12:30 PM";
+  const closingLabel = schedule?.label.split("–")[1]?.trim() ?? "closing time";
   return { day, isOpen, label: isOpen ? `Open now · until ${closingLabel}` : "Closed now · see opening hours" };
 }
 
@@ -63,12 +65,30 @@ function ToothIllustration() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [clinicStatus, setClinicStatus] = useState(getClinicStatus);
+  const [clinicHours, setClinicHours] = useState(openingHours);
+  const [displayServices, setDisplayServices] = useState(services);
+  const [clinicStatus, setClinicStatus] = useState(() => getClinicStatus(openingHours));
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClinicStatus(getClinicStatus()), 60_000);
-    return () => window.clearInterval(timer);
+    fetch("/api/clinic", { credentials: "same-origin" }).then(response => response.ok ? response.json() : Promise.reject()).then((data: { hours?: { weekday: number; dayName: string; opensAt: string | null; closesAt: string | null; closed: boolean }[]; services?: { slug: string; name: string; description: string; active: boolean }[] }) => {
+      if (Array.isArray(data.hours)) setClinicHours(data.hours.map(hour => {
+        const toMinutes = (time: string | null) => time ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) : null;
+        const open = toMinutes(hour.opensAt); const close = toMinutes(hour.closesAt);
+        const fmt = (minutes: number | null) => minutes === null ? "" : `${minutes % 1440 >= 720 ? (minutes % 720 || 12) : (minutes % 720 || 12)}:${String(minutes % 60).padStart(2, "0")} ${minutes % 1440 >= 720 ? "PM" : "AM"}`;
+        return { day: hour.dayName, label: hour.closed ? "Closed" : `${fmt(open)} – ${fmt(close)}`, open, close };
+      }));
+      if (Array.isArray(data.services)) {
+        const bySlug = new Map(services.map(item => [item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), item]));
+        setDisplayServices(data.services.filter(item => item.active && item.name !== "Something else").map(item => ({ ...(bySlug.get(item.slug) ?? { icon: ArrowRight, image: undefined, srcSet: undefined, alt: "" }), title: item.name, detail: item.description })));
+      }
+    }).catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    setClinicStatus(getClinicStatus(clinicHours));
+    const timer = window.setInterval(() => setClinicStatus(getClinicStatus(clinicHours)), 60_000);
+    return () => window.clearInterval(timer);
+  }, [clinicHours]);
 
   async function copyAddress() {
     try {
@@ -99,14 +119,14 @@ export default function Home() {
 
       <section className="trust-strip"><span className="trust-lead">YOUR LOCAL DENTAL CLINIC</span><span className="trust-divider" /><span><MapPin size={17} /> Central Sopore</span><span><Stethoscope size={17} /> Led by Dr. Sajid Khuroo</span><span><CalendarDays size={17} /> Appointments recommended</span></section>
 
-      <section className="care-section section-wrap" id="care"><div className="section-heading"><span className="eyebrow"><i /> DENTAL CARE</span><h2>Care for the needs<br />behind <em>your smile.</em></h2><p>Ask the clinic about the right next step for you. Treatment depends on an individual dental assessment.</p></div><div className="service-list">{services.map(({ icon: Icon, title, detail, image, srcSet, alt }, index) => <article className={`service-card ${image ? "has-service-image" : ""}`} key={title}>{image ? <img className="service-photo" src={image} srcSet={srcSet ?? undefined} sizes="(max-width: 720px) 50vw, (max-width: 1000px) 34vw, 22vw" alt={alt} loading="lazy" decoding="async" /> : <span className={`service-icon service-${index}`}><Icon size={20} /></span>}<span className="service-index">0{index + 1}</span><h3>{title}</h3><p>{detail}</p><span className="service-rule" /></article>)}</div><div className="care-footnote"><ShieldCheck size={15} /><span>Not sure what you need? Contact the clinic to discuss an appointment.</span><a href={instagramUrl} target="_blank" rel="noreferrer">Message on Instagram <ArrowUpRight size={13} /></a></div><p className="image-note">Dental-care images are illustrative.</p></section>
+      <section className="care-section section-wrap" id="care"><div className="section-heading"><span className="eyebrow"><i /> DENTAL CARE</span><h2>Care for the needs<br />behind <em>your smile.</em></h2><p>Ask the clinic about the right next step for you. Treatment depends on an individual dental assessment.</p></div><div className="service-list">{displayServices.map(({ icon: Icon, title, detail, image, srcSet, alt }, index) => <article className={`service-card ${image ? "has-service-image" : ""}`} key={title}>{image ? <img className="service-photo" src={image} srcSet={srcSet ?? undefined} sizes="(max-width: 720px) 50vw, (max-width: 1000px) 34vw, 22vw" alt={alt} loading="lazy" decoding="async" /> : <span className={`service-icon service-${index}`}><Icon size={20} /></span>}<span className="service-index">0{index + 1}</span><h3>{title}</h3><p>{detail}</p><span className="service-rule" /></article>)}</div><div className="care-footnote"><ShieldCheck size={15} /><span>Not sure what you need? Contact the clinic to discuss an appointment.</span><a href={instagramUrl} target="_blank" rel="noreferrer">Message on Instagram <ArrowUpRight size={13} /></a></div><p className="image-note">Dental-care images are illustrative.</p></section>
 
       <section className="doctor-section section-wrap" id="doctor"><div className="doctor-monogram" aria-hidden="true"><span>SK</span><i /><small>KH</small></div><div className="doctor-copy"><span className="eyebrow"><i /> YOUR DENTIST</span><h2>Meet Dr. Sajid<br /><em>Khuroo.</em></h2><p>Dr. Sajid Khuroo leads Khuroo Dental Clinic on Tehsil Road in Sopore. The clinic offers cosmetic, orthodontic, implant and surgical dental care.</p><a className="doctor-link" href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16} /> View clinic updates <ArrowUpRight size={15} /></a></div><div className="doctor-side-note"><span className="quote-mark">“</span><p>Your visit starts with a conversation about your dental concern and the care that may suit you.</p><span className="note-line" /> <small>KHUROO DENTAL CLINIC · SOPORE</small></div></section>
 
       <VisitingDoctors />
       <AppointmentForm />
 
-      <section className="visit-section" id="visit"><div className="visit-inner section-wrap"><div className="visit-intro"><span className="eyebrow eyebrow-light"><i /> PLAN YOUR VISIT</span><h2>Find us in<br /><em>central Sopore.</em></h2><p>We’re on Tehsil Road in the Tawheed Bagh / Khuroo Building area, near Water Tanky and opposite HDFC Bank.</p><a className="map-button" href={directionsUrl} target="_blank" rel="noreferrer"><Navigation size={15} /> Open directions <ArrowUpRight size={14} /></a><button className="copy-address" type="button" onClick={copyAddress}>{copied ? <Check size={14} /> : <ArrowRight size={14} />}{copied ? "Address copied" : "Copy clinic address"}</button><div className="pin-line"><MapPin size={14} /><span>Sopore, Baramulla, Jammu and Kashmir 193201</span></div></div><div className="visit-tools"><div className="hours-card"><div className="hours-header"><span className="hours-icon"><Clock3 size={18} /></span><span><b>Opening hours</b><small>Weekly clinic schedule</small></span><span className={`live-status ${clinicStatus.isOpen ? "is-open" : "is-closed"}`}><i />{clinicStatus.label}</span></div><div className="hours-list">{openingHours.map(({ day, label }) => <div className={`hours-row ${day === "Friday" ? "closed-row" : ""} ${clinicStatus.day === day ? "today-row" : ""}`} key={day}><span>{day}{clinicStatus.day === day && <b className="today-label">TODAY</b>}</span><span>{label}</span></div>)}</div><div className="hours-foot"><CalendarDays size={14} /><span>Appointments are recommended, especially for the shorter Thursday session.</span></div></div><div className="map-frame"><iframe src={mapEmbedUrl} title="Map to Khuroo Dental Clinic in Sopore" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href={directionsUrl} target="_blank" rel="noreferrer"><Navigation size={13} /> Open larger map <ArrowUpRight size={12} /></a></div></div></div></section>
+      <section className="visit-section" id="visit"><div className="visit-inner section-wrap"><div className="visit-intro"><span className="eyebrow eyebrow-light"><i /> PLAN YOUR VISIT</span><h2>Find us in<br /><em>central Sopore.</em></h2><p>We’re on Tehsil Road in the Tawheed Bagh / Khuroo Building area, near Water Tanky and opposite HDFC Bank.</p><a className="map-button" href={directionsUrl} target="_blank" rel="noreferrer"><Navigation size={15} /> Open directions <ArrowUpRight size={14} /></a><button className="copy-address" type="button" onClick={copyAddress}>{copied ? <Check size={14} /> : <ArrowRight size={14} />}{copied ? "Address copied" : "Copy clinic address"}</button><div className="pin-line"><MapPin size={14} /><span>Sopore, Baramulla, Jammu and Kashmir 193201</span></div></div><div className="visit-tools"><div className="hours-card"><div className="hours-header"><span className="hours-icon"><Clock3 size={18} /></span><span><b>Opening hours</b><small>Weekly clinic schedule</small></span><span className={`live-status ${clinicStatus.isOpen ? "is-open" : "is-closed"}`}><i />{clinicStatus.label}</span></div><div className="hours-list">{clinicHours.map(({ day, label }) => <div className={`hours-row ${day === "Friday" ? "closed-row" : ""} ${clinicStatus.day === day ? "today-row" : ""}`} key={day}><span>{day}{clinicStatus.day === day && <b className="today-label">TODAY</b>}</span><span>{label}</span></div>)}</div><div className="hours-foot"><CalendarDays size={14} /><span>Appointments are recommended, especially for the shorter Thursday session.</span></div></div><div className="map-frame"><iframe src={mapEmbedUrl} title="Map to Khuroo Dental Clinic in Sopore" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href={directionsUrl} target="_blank" rel="noreferrer"><Navigation size={13} /> Open larger map <ArrowUpRight size={12} /></a></div></div></div></section>
 
       <section className="arrival-section section-wrap"><div className="arrival-icon"><MapPin size={21} /></div><div><span className="eyebrow"><i /> EASY TO FIND</span><h2>Look for Khuroo Building,<br />opposite HDFC Bank.</h2><p>The clinic is near Water Tanky on Tehsil Road, in Sopore’s central commercial area.</p></div><a className="arrival-map" href={directionsUrl} target="_blank" rel="noreferrer">Get directions <ArrowUpRight size={15} /></a></section>
 

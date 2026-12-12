@@ -1,0 +1,9 @@
+# Clinic website architecture
+
+The public site remains a Vite/React static frontend on Vercel. Dynamic requests are handled by a Vercel Node Function under `/api/*`, implemented with the existing Express, Zod, Drizzle and mysql2 stack. Production persistence is MySQL-compatible through `DATABASE_URL`; no database is provisioned by the repository. Schema changes are additive SQL migrations in `drizzle/migrations` and must be applied once after configuring the production database.
+
+The public API exposes clinic content and accepts appointment requests. New requests are stored as `pending`; they are not confirmed until clinic staff explicitly updates them. Staff management is isolated behind an application admin session, a one-time bootstrap token, password hashing with Node's scrypt, an HttpOnly/Secure/SameSite cookie and `SESSION_SECRET`. Admins can review/change request statuses and manage published doctor profiles. No visitor medical notes are required; the optional free-text field must carry a privacy warning. No mail, SMS or calendar provider is assumed.
+
+Vercel remains the deployment and static asset host. Runtime requires `DATABASE_URL`, a random `SESSION_SECRET` (at least 32 bytes), and a temporary `ADMIN_BOOTSTRAP_TOKEN` for initial admin creation. Secrets are configured in Vercel project settings, never committed. Database creation, production migration, and secret entry remain operator steps. The `/api/health` endpoint reports configuration readiness without disclosing credentials.
+
+Editable profile data is stored in MySQL, with seed records for Dr. Sajid Khuroo and clearly pending example visiting profiles Dr. XYZ and Dr. ABC. No qualifications, schedules, contact details, or portraits are invented. This release does not imply treatment advice or instant appointment confirmation.
