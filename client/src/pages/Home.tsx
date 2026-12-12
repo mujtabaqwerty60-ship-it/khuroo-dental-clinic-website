@@ -34,11 +34,11 @@ const openingHours = [
 ];
 
 const services = [
-  { icon: Smile, title: "General dental care", detail: "Check-ups and care for everyday dental concerns.", image: null, srcSet: null, alt: "" },
-  { icon: Sparkles, title: "Cosmetic dentistry", detail: "Options to improve the appearance of your smile.", image: null, srcSet: null, alt: "" },
+  { icon: Smile, title: "General dental care", detail: "Check-ups and care for everyday dental concerns.", image: `${staticBase}clinic-images/general-care-320.webp`, srcSet: `${staticBase}clinic-images/general-care-320.webp 320w, ${staticBase}clinic-images/general-care-640.webp 640w`, alt: "Close-up of a dental check-up using a mirror and examination instrument" },
+  { icon: Sparkles, title: "Cosmetic dentistry", detail: "Options to improve the appearance of your smile.", image: `${staticBase}clinic-images/cosmetic-dentistry-320.webp`, srcSet: `${staticBase}clinic-images/cosmetic-dentistry-320.webp 320w, ${staticBase}clinic-images/cosmetic-dentistry-640.webp 640w`, alt: "Close-up view of teeth and gums" },
   { icon: ShieldCheck, title: "Braces & alignment", detail: "Orthodontic consultations and treatment.", image: `${staticBase}clinic-images/image-2-320.webp`, srcSet: `${staticBase}clinic-images/image-2-320.webp 320w, ${staticBase}clinic-images/image-2-640.webp 640w`, alt: "Illustrative close-up of an orthodontic aligner and teeth model" },
   { icon: Stethoscope, title: "Dental implants", detail: "Implant care and treatment planning.", image: `${staticBase}clinic-images/image-3-320.webp`, srcSet: `${staticBase}clinic-images/image-3-320.webp 320w, ${staticBase}clinic-images/image-3-640.webp 640w`, alt: "Illustrative dental implant and crown model" },
-  { icon: ArrowRight, title: "Minor oral surgery", detail: "Minor surgical procedures for oral health needs.", image: null, srcSet: null, alt: "" },
+  { icon: ArrowRight, title: "Minor oral surgery", detail: "Minor surgical procedures for oral health needs.", image: `${staticBase}clinic-images/minor-oral-surgery-320.webp`, srcSet: `${staticBase}clinic-images/minor-oral-surgery-320.webp 320w, ${staticBase}clinic-images/minor-oral-surgery-640.webp 640w`, alt: "Gloved hands demonstrate tooth anatomy with a cross-section model" },
 ];
 
 function getClinicStatus() {
