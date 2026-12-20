@@ -8,6 +8,7 @@
 
 ## Appointment requests
 - Collect patient name, phone, optional email, requested date/day/time, requested treatment, doctor preference, and optional note/custom service.
+- Guide visitors through a three-step booking flow (visit details, contact details, review) and allow treatment cards to preselect the matching service.
 - Validate requests against published clinic hours and store them as pending requests in a persistent database.
 - Do not treat request receipt as appointment confirmation. Only clinic staff may set a request to confirmed, cancelled, or completed.
 - Disclose that submissions are stored for clinic follow-up; advise visitors not to include sensitive medical information in free-text notes.
@@ -21,7 +22,8 @@
 ## Imagery, motion, and accessibility
 - Keep responsive illustrative photos on all five treatment cards with useful alt text; preserve supplied imagery and avoid doctor portraits.
 - Record source/license information for added stock imagery.
-- Tooth-caption orbit remains gentle and accessible, with a stationary layout under `prefers-reduced-motion: reduce` and decorative SVG hidden from assistive technology.
+- Use restrained, lightweight depth and motion (pointer-responsive tooth illustration, tactile treatment cards, and section reveals) without making the clinic feel distracting or difficult to use.
+- Tooth-caption orbit remains gentle and accessible, with motion and transitions disabled under `prefers-reduced-motion: reduce` and decorative SVG hidden from assistive technology.
 
 ## Deployment
 - Keep the Vite static frontend on Vercel and add serverless `/api/*` routes for backend operations.
